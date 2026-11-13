@@ -9,14 +9,14 @@ Terminal client for [Bilge](https://bilge.sh) error tracking. It calls the Bilge
 From this monorepo or any Laravel app:
 
 ```bash
-composer require --dev bilge/cli
+composer require --dev bilgesh/cli
 ./vendor/bin/bilge list
 ```
 
 Or global:
 
 ```bash
-composer global require bilge/cli
+composer global require bilgesh/cli
 # ensure `composer global config bin-dir --absolute` is on your PATH
 bilge --version
 ```
@@ -37,7 +37,7 @@ Overrides: `--base-url`, `--token`, or env `BILGE_BASE_URL` / `BILGE_API_TOKEN`.
 
 `ship-logs` sends **plain-text lines** to `POST /api/ingest/log` using the **project ingest API key** from Bilge (**not** the Sanctum token above). Use it to forward nginx, Apache, syslog, or any line-oriented log.
 
-**Install** the same way as the rest of the CLI (`composer require bilge/cli` globally or in your app).
+**Install** the same way as the rest of the CLI (`composer require bilgesh/cli` globally or in your app).
 
 ```bash
 # Example: follow nginx access log (batch 100 lines per request)

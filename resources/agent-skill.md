@@ -10,8 +10,8 @@ Teaches coding agents how to use the **Bilge CLI** against the **Bilge account R
 ## Prerequisites
 
 1. **CLI available**
-   - In the Bilge monorepo: `./vendor/bin/bilge` (dev dependency `bilge/cli` from Packagist).
-   - Elsewhere: install `bilge/cli` via a Composer path/VCS repository, or `composer global require bilge/cli` when published.
+   - In the Bilge monorepo: `./vendor/bin/bilge` (dev dependency `bilgesh/cli` from Packagist).
+   - Elsewhere: install `bilgesh/cli` via a Composer path/VCS repository, or `composer global require bilgesh/cli` when published.
 2. **Auth**: `bilge login` — base URL (no trailing slash), e.g. `https://errors.example.com`, and a **Sanctum personal access token** from the Bilge app. Credentials live in `~/.bilge/config.json`.
 3. **Overrides**: `BILGE_BASE_URL`, `BILGE_API_TOKEN`, or per-command `--base-url` / `--token`.
 
