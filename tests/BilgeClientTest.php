@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Bilge\Cli\Tests;
 
+use Bilge\Cli\BilgeClient;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
-use Bilge\Cli\BilgeClient;
 use PHPUnit\Framework\TestCase;
 
 final class BilgeClientTest extends TestCase
