@@ -2,7 +2,7 @@
     "name": "bilge/cli",
     "description": "Bilge CLI: manage projects and errors from the terminal, backed by the Bilge REST API.",
     "type": "library",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
     "require": {
         "php": "^8.3",
