@@ -89,6 +89,11 @@ Run `bilge list` for the full set. Highlights:
 | `resolve-error`, `open-error` (`unresolve-error`), `ignore-error`, `snooze-error`, `unsnooze-error` | `--error-id` |
 | `ship-logs` | Forward **lines** to log ingest (**project API key**); see [Ship logs](#ship-logs-project-api-key) |
 
+| `deploy` | Create a release / mark a deploy (**project API key**): `--release`, `--environment`, `--commit-sha`, `--commit-range`, `--dry-run` |
+| `upload-sourcemaps` | Upload `.map` files under a path (**project API key**): `--release`, `--url-prefix`, `--dry-run` |
+
+CI recipes (GitHub Action in `action/action.yml`, GitLab, Bitbucket, CircleCI, shell): see **Releases in CI** in the docs.
+
 Performance monitoring commands (`get-monitoring-summary`, …) are **stubs** until Bilge exposes an API.
 
 `delete-project` explains that deletion is only in the web UI for now.

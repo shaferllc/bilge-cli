@@ -1,0 +1,112 @@
+name: Bilge release
+description: Upload source maps, create a release and mark a deploy in Bilge from CI.
+author: Bilge
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  api-token:
+    description: Project ingest API key (Bilge project settings). Store it as a secret.
+    required: true
+  url:
+    description: Base URL of your Bilge host, without a trailing slash.
+    required: false
+    default: https://bilge.sh
+  project:
+    description: Label for the project, used only in log output (the API key already identifies the project).
+    required: false
+    default: ''
+  release:
+    description: Release identifier. Defaults to the commit sha.
+    required: false
+    default: ''
+  environment:
+    description: Environment being deployed to (for example production). Required when deploy is true.
+    required: false
+    default: ''
+  sourcemaps:
+    description: Directory or .map file to upload as source maps. Leave empty to skip.
+    required: false
+    default: ''
+  url-prefix:
+    description: URL prefix the bundles are served from (for example https://cdn.example.com/assets).
+    required: false
+    default: ''
+  finalize:
+    description: Record the release (with its commit sha and commit range) in Bilge.
+    required: false
+    default: 'true'
+  deploy:
+    description: Also mark a deploy of the release to the given environment.
+    required: false
+    default: 'false'
+
+outputs:
+  release:
+    description: The release identifier that was used.
+    value: ${{ steps.meta.outputs.release }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install the Bilge CLI
+      shell: bash
+      run: |
+        composer global require bilgesh/cli --no-interaction --quiet
+        echo "$(composer global config bin-dir --absolute --quiet)" >> "$GITHUB_PATH"
+
+    - name: Resolve release and commit range
+      id: meta
+      shell: bash
+      env:
+        INPUT_RELEASE: ${{ inputs.release }}
+        EVENT_BEFORE: ${{ github.event.before }}
+        SHA: ${{ github.sha }}
+      run: |
+        release="${INPUT_RELEASE:-$SHA}"
+        range=""
+        if [ -n "$EVENT_BEFORE" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+          range="$EVENT_BEFORE..$SHA"
+        fi
+        echo "release=$release" >> "$GITHUB_OUTPUT"
+        echo "commit-range=$range" >> "$GITHUB_OUTPUT"
+
+    - name: Upload source maps
+      if: inputs.sourcemaps != ''
+      shell: bash
+      env:
+        BILGE_BASE_URL: ${{ inputs.url }}
+        BILGE_PROJECT_API_KEY: ${{ inputs.api-token }}
+        RELEASE: ${{ steps.meta.outputs.release }}
+        SOURCEMAPS: ${{ inputs.sourcemaps }}
+        URL_PREFIX: ${{ inputs.url-prefix }}
+        PROJECT: ${{ inputs.project }}
+      run: |
+        echo "Uploading source maps for ${PROJECT:-project} release $RELEASE"
+        bilge upload-sourcemaps "$SOURCEMAPS" --release="$RELEASE" ${URL_PREFIX:+--url-prefix="$URL_PREFIX"}
+
+    - name: Create release
+      if: inputs.finalize == 'true' || inputs.deploy == 'true'
+      shell: bash
+      env:
+        BILGE_BASE_URL: ${{ inputs.url }}
+        BILGE_PROJECT_API_KEY: ${{ inputs.api-token }}
+        RELEASE: ${{ steps.meta.outputs.release }}
+        COMMIT_RANGE: ${{ steps.meta.outputs.commit-range }}
+        DEPLOY: ${{ inputs.deploy }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        SHA: ${{ github.sha }}
+      run: |
+        args=(--release="$RELEASE" --commit-sha="$SHA")
+        if [ -n "$COMMIT_RANGE" ]; then
+          args+=(--commit-range="$COMMIT_RANGE")
+        fi
+        if [ "$DEPLOY" = "true" ]; then
+          if [ -z "$ENVIRONMENT" ]; then
+            echo "::error::The environment input is required when deploy is true."
+            exit 1
+          fi
+          args+=(--environment="$ENVIRONMENT")
+        fi
+        bilge deploy "${args[@]}"

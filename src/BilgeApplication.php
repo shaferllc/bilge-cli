@@ -6,6 +6,7 @@ namespace Bilge\Cli;
 
 use Bilge\Cli\Command\CreateProjectCommand;
 use Bilge\Cli\Command\DeleteProjectCommand;
+use Bilge\Cli\Command\DeployCommand;
 use Bilge\Cli\Command\GetAuthenticatedUserCommand;
 use Bilge\Cli\Command\GetErrorOccurrenceCommand;
 use Bilge\Cli\Command\GetProjectCommand;
@@ -24,6 +25,7 @@ use Bilge\Cli\Command\ResolveErrorCommand;
 use Bilge\Cli\Command\ShipLogsCommand;
 use Bilge\Cli\Command\SnoozeErrorCommand;
 use Bilge\Cli\Command\UnsnoozeErrorCommand;
+use Bilge\Cli\Command\UploadSourcemapsCommand;
 use Symfony\Component\Console\Application;
 
 final class BilgeApplication extends Application
@@ -64,6 +66,8 @@ final class BilgeApplication extends Application
         $this->add(new UnsnoozeErrorCommand($c));
         $this->add(new InstallSkillCommand);
         $this->add(new ShipLogsCommand);
+        $this->add(new DeployCommand);
+        $this->add(new UploadSourcemapsCommand);
         foreach (MonitoringStubCommand::NAMES as $name) {
             $this->add(MonitoringStubCommand::named($name));
         }
