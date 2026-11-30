@@ -89,8 +89,22 @@ Run `bilge list` for the full set. Highlights:
 | `resolve-error`, `open-error` (`unresolve-error`), `ignore-error`, `snooze-error`, `unsnooze-error` | `--error-id` |
 | `ship-logs` | Forward **lines** to log ingest (**project API key**); see [Ship logs](#ship-logs-project-api-key) |
 
-| `deploy` | Create a release / mark a deploy (**project API key**): `--release`, `--environment`, `--commit-sha`, `--commit-range`, `--dry-run` |
-| `upload-sourcemaps` | Upload `.map` files under a path (**project API key**): `--release`, `--url-prefix`, `--dry-run` |
+| `deploy` | Create a release / mark a deploy (**personal access token**, see below): `--release`, `--environment`, `--commit-sha`, `--commit-range`, `--dry-run` |
+| `upload-sourcemaps` | Upload `.map` files under a path (**personal access token**, see below): `--release`, `--url-prefix`, `--dry-run` |
+
+### Breaking change in 1.2.0: `deploy` and `upload-sourcemaps` need a personal access token
+
+The project API key is public (it ships in browser bundles as the DSN key), so Bilge no longer accepts it for source-map or deploy uploads. Create a personal access token with the **write** ability (Settings → API tokens) and name the project:
+
+```bash
+export BILGE_BASE_URL="https://your-bilge-host"
+export BILGE_API_TOKEN="<personal access token with write>"   # replaces BILGE_PROJECT_API_KEY
+export BILGE_PROJECT="my-project"                              # project id or slug; or --project
+bilge upload-sourcemaps ./dist --release="$GIT_SHA"
+bilge deploy --release="$GIT_SHA" --environment=production
+```
+
+`--token` / `--project` override the env vars; `--api-key` and `BILGE_PROJECT_API_KEY` are gone for these two commands (`ship-logs` still uses the project key). The GitHub Action's `api-token` input is now this token and `project` is required.
 
 CI recipes (GitHub Action in `action/action.yml`, GitLab, Bitbucket, CircleCI, shell): see **Releases in CI** in the docs.
 

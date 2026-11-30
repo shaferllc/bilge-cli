@@ -7,16 +7,15 @@ branding:
 
 inputs:
   api-token:
-    description: Project ingest API key (Bilge project settings). Store it as a secret.
+    description: Bilge personal access token with the write ability (Settings → API tokens). Project API keys are refused. Store it as a secret.
     required: true
   url:
     description: Base URL of your Bilge host, without a trailing slash.
     required: false
     default: https://bilge.sh
   project:
-    description: Label for the project, used only in log output (the API key already identifies the project).
-    required: false
-    default: ''
+    description: Id or slug of the Bilge project to upload to.
+    required: true
   release:
     description: Release identifier. Defaults to the commit sha.
     required: false
@@ -77,13 +76,13 @@ runs:
       shell: bash
       env:
         BILGE_BASE_URL: ${{ inputs.url }}
-        BILGE_PROJECT_API_KEY: ${{ inputs.api-token }}
+        BILGE_API_TOKEN: ${{ inputs.api-token }}
+        BILGE_PROJECT: ${{ inputs.project }}
         RELEASE: ${{ steps.meta.outputs.release }}
         SOURCEMAPS: ${{ inputs.sourcemaps }}
         URL_PREFIX: ${{ inputs.url-prefix }}
-        PROJECT: ${{ inputs.project }}
       run: |
-        echo "Uploading source maps for ${PROJECT:-project} release $RELEASE"
+        echo "Uploading source maps for $BILGE_PROJECT release $RELEASE"
         bilge upload-sourcemaps "$SOURCEMAPS" --release="$RELEASE" ${URL_PREFIX:+--url-prefix="$URL_PREFIX"}
 
     - name: Create release
@@ -91,7 +90,8 @@ runs:
       shell: bash
       env:
         BILGE_BASE_URL: ${{ inputs.url }}
-        BILGE_PROJECT_API_KEY: ${{ inputs.api-token }}
+        BILGE_API_TOKEN: ${{ inputs.api-token }}
+        BILGE_PROJECT: ${{ inputs.project }}
         RELEASE: ${{ steps.meta.outputs.release }}
         COMMIT_RANGE: ${{ steps.meta.outputs.commit-range }}
         DEPLOY: ${{ inputs.deploy }}

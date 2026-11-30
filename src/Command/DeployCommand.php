@@ -15,7 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Records a release (and, with --environment, a deploy of it) via POST /api/v1/ingest/deploy.
  * Example: bilge deploy --release="$GIT_SHA" --environment=production --commit-sha="$GIT_SHA" --commit-range="$BASE..$GIT_SHA"
  */
-#[AsCommand(name: 'deploy', description: 'Create a release and mark a deploy (POST /api/v1/ingest/deploy) with the project API key.')]
+#[AsCommand(name: 'deploy', description: 'Create a release and mark a deploy (POST /api/v1/ingest/deploy) with a personal access token.')]
 final class DeployCommand extends IngestKeyCommand
 {
     protected function configure(): void
@@ -31,7 +31,7 @@ final class DeployCommand extends IngestKeyCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        [$base, $key] = $this->resolveCredentials($input);
+        [$base, $token, $project] = $this->resolveCredentials($input);
         $release = $this->optionString($input, 'release');
         $dryRun = (bool) $input->getOption('dry-run');
 
@@ -40,8 +40,8 @@ final class DeployCommand extends IngestKeyCommand
 
             return Command::FAILURE;
         }
-        if (! $dryRun && ($base === '' || $key === '')) {
-            $output->writeln('<error>Set --base-url/BILGE_BASE_URL and --api-key/BILGE_PROJECT_API_KEY.</error>');
+        if (! $dryRun && ($base === '' || $token === '' || $project === '')) {
+            $output->writeln('<error>'.self::MISSING_CREDENTIALS.'</error>');
 
             return Command::FAILURE;
         }
@@ -50,6 +50,9 @@ final class DeployCommand extends IngestKeyCommand
         $environment = $this->optionString($input, 'environment');
         if ($environment !== '') {
             $body['environment'] = $environment;
+        }
+        if ($project !== '') {
+            $body['project'] = $project;
         }
         $sha = $this->optionString($input, 'commit-sha') ?: $release;
         $body['commit_sha'] = $sha;
@@ -65,7 +68,7 @@ final class DeployCommand extends IngestKeyCommand
         }
 
         try {
-            $response = $this->httpClient($base, $key)->post('/api/v1/ingest/deploy', ['json' => $body]);
+            $response = $this->httpClient($base)->post('/api/v1/ingest/deploy', ['json' => $body, 'headers' => $this->authHeaders($token)]);
         } catch (GuzzleException $e) {
             $output->writeln('<error>HTTP error: '.$e->getMessage().'</error>');
 

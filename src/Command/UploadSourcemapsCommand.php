@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Uploads every *.map under a path to POST /api/v1/ingest/source-map for a release.
  * Example: bilge upload-sourcemaps ./dist --release="$GIT_SHA" --url-prefix='~/assets'
  */
-#[AsCommand(name: 'upload-sourcemaps', description: 'Upload JavaScript source maps for a release (POST /api/v1/ingest/source-map) with the project API key.')]
+#[AsCommand(name: 'upload-sourcemaps', description: 'Upload JavaScript source maps for a release (POST /api/v1/ingest/source-map) with a personal access token.')]
 final class UploadSourcemapsCommand extends IngestKeyCommand
 {
     protected function configure(): void
@@ -30,7 +30,7 @@ final class UploadSourcemapsCommand extends IngestKeyCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        [$base, $key] = $this->resolveCredentials($input);
+        [$base, $token, $project] = $this->resolveCredentials($input);
         $path = (string) $input->getArgument('path');
         $release = $this->optionString($input, 'release');
         $prefix = rtrim($this->optionString($input, 'url-prefix'), '/');
@@ -41,8 +41,8 @@ final class UploadSourcemapsCommand extends IngestKeyCommand
 
             return Command::FAILURE;
         }
-        if (! $dryRun && ($base === '' || $key === '')) {
-            $output->writeln('<error>Set --base-url/BILGE_BASE_URL and --api-key/BILGE_PROJECT_API_KEY.</error>');
+        if (! $dryRun && ($base === '' || $token === '' || $project === '')) {
+            $output->writeln('<error>'.self::MISSING_CREDENTIALS.'</error>');
 
             return Command::FAILURE;
         }
@@ -59,7 +59,7 @@ final class UploadSourcemapsCommand extends IngestKeyCommand
             return Command::FAILURE;
         }
 
-        $client = $dryRun ? null : $this->httpClient($base, $key);
+        $client = $dryRun ? null : $this->httpClient($base);
         $failed = 0;
         foreach ($maps as $file) {
             $bundle = ($prefix !== '' ? $prefix.'/' : '').preg_replace('/\.map$/', '', basename($file));
@@ -76,7 +76,8 @@ final class UploadSourcemapsCommand extends IngestKeyCommand
                 continue;
             }
             try {
-                $response = $client->post('/api/v1/ingest/source-map', ['multipart' => [
+                $response = $client->post('/api/v1/ingest/source-map', ['headers' => $this->authHeaders($token), 'multipart' => [
+                    ['name' => 'project', 'contents' => $project],
                     ['name' => 'release', 'contents' => $release],
                     ['name' => 'bundle', 'contents' => $bundle],
                     ['name' => 'file', 'contents' => $contents, 'filename' => basename($file)],

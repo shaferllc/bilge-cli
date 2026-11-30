@@ -17,7 +17,7 @@ Teaches coding agents how to use the **Bilge CLI** against the **Bilge account R
 
 If the user is not logged in, run `bilge login` (interactive) or ask them for base URL + token and pass `--base-url` and `--token` on each command.
 
-**Exception:** `bilge ship-logs` uses the **project ingest API key** (`BILGE_PROJECT_API_KEY` or `BILGE_INGEST_API_KEY`, or `--api-key`), not the Sanctum token — it posts to `POST /api/ingest/log` for nginx/Apache-style line logs.
+**Exception:** `bilge ship-logs` uses the **project ingest API key** (`BILGE_PROJECT_API_KEY` or `BILGE_INGEST_API_KEY`, or `--api-key`), not the Sanctum token — it posts to `POST /api/ingest/log` for nginx/Apache-style line logs. `bilge deploy` and `bilge upload-sourcemaps` are the opposite: they refuse project keys and need the personal access token (`--token` / `BILGE_API_TOKEN`, write ability) plus `--project` / `BILGE_PROJECT` (project id or slug).
 
 ## When to use this skill
 

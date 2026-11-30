@@ -55,11 +55,13 @@ final class UploadSourcemapsCommandTest extends TestCase
         $http = new Client(['handler' => $stack, 'http_errors' => false]);
 
         $tester = new CommandTester(new UploadSourcemapsCommand($http));
-        $tester->execute(['path' => $this->dir, '--release' => 'r1', '--base-url' => 'https://bilge.test', '--api-key' => 'k']);
+        $tester->execute(['path' => $this->dir, '--release' => 'r1', '--base-url' => 'https://bilge.test', '--token' => 'k', '--project' => 'shop']);
 
         $this->assertNotSame(0, $tester->getStatusCode());
         $this->assertCount(2, $history);
         $this->assertSame('/api/v1/ingest/source-map', $history[0]['request']->getUri()->getPath());
+        $this->assertSame('Bearer k', $history[0]['request']->getHeaderLine('Authorization'));
+        $this->assertStringContainsString('name="project"', (string) $history[0]['request']->getBody());
         $this->assertStringContainsString('name="release"', (string) $history[0]['request']->getBody());
         $this->assertStringContainsString('1 of 2', $tester->getDisplay());
     }
